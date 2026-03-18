@@ -4,7 +4,10 @@
       "Bash(git:*)",
       "Bash(npm install:*)",
       "Bash(npm run:*)",
-      "Bash(start:*)"
+      "Bash(start:*)",
+      "Bash(git rebase:*)",
+      "Bash(git stash:*)",
+      "Bash(npx tsc:*)"
     ]
   }
 }
