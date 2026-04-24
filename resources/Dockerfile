@@ -33,8 +33,8 @@ RUN TTYD_VERSION=$(curl -s https://api.github.com/repos/tsl0922/ttyd/releases/la
     && wget -qO /usr/local/bin/ttyd "https://github.com/tsl0922/ttyd/releases/download/${TTYD_VERSION}/ttyd.x86_64" \
     && chmod +x /usr/local/bin/ttyd
 
-# Install Claude Code CLI
-RUN npm install -g @anthropic-ai/claude-code
+# Install Claude Code CLI (pinned for reproducible builds)
+RUN npm install -g @anthropic-ai/claude-code@2.1.87
 
 # Create non-root user (required by claude --dangerously-skip-permissions)
 RUN useradd -m -s /bin/bash agent
