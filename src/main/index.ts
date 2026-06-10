@@ -2,7 +2,7 @@ import { app, BrowserWindow, Menu } from 'electron'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
 import { loadConfig } from './config'
 import { initGitHub, ensureLabelsExist, fetchClauboyIssues } from './github'
-import { initDocker, listRunningContainers } from './docker'
+import { initDocker, listRunningContainers, pullImage } from './docker'
 import { startPolling, stopPolling, startActivityPolling, stopActivityPolling } from './polling'
 import { appState } from './state'
 import {
@@ -100,6 +100,18 @@ app.whenReady().then(async () => {
   } else {
     initGitHub(config)
     initDocker(config)
+
+    // Refresh the agent image once at launch. The daily docker.yml workflow
+    // pushes a new image with the latest Claude CLI baked in, but `polling.ts`
+    // only pulls when no local image exists at all — so a stale local copy
+    // would otherwise keep being reused for new containers.
+    try {
+      logger.info(`Startup: pulling latest ${config.docker.imageName}...`)
+      await pullImage(config.docker.imageName, (log) => logger.debug(`[pull] ${log.trim()}`))
+      logger.info('Startup: image pull complete')
+    } catch (err) {
+      logger.warn(`Startup: image pull failed, continuing with local copy: ${err instanceof Error ? err.message : String(err)}`)
+    }
 
     try {
       await ensureLabelsExist()
